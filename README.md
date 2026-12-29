@@ -21,13 +21,13 @@ Converts PDF documents into clean, semantic body HTML (paragraphs, headings, tab
 | 필요한 것 | 버전 | 쓰임 |
 |---|---|---|
 | PHP | 8.3 이상 (`ext-dom`, `ext-mbstring`) | `proc_open`이 `disable_functions`에 막혀 있으면 안 됩니다 |
-| [Poppler](https://poppler.freedesktop.org/) `pdftohtml` | **24.02 이상** | 글자와 좌표 추출 (필수) |
-| Poppler `pdftocairo` | 24.02 이상 | 표·박스·그림 찾기 (권장) |
-| Poppler `pdftoppm` | 24.02 이상 | 그림을 이미지로 만들기, 화면에 없는 글 가려내기 (권장) |
-| Poppler `pdffonts` | 24.02 이상 | 글꼴에 글자 정보가 없는 PDF 가려내기 (권장) |
+| [Poppler](https://poppler.freedesktop.org/) `pdftohtml` | **22.02 이상** (24.02 권장) | 글자와 좌표 추출 (필수) |
+| Poppler `pdftocairo` | 22.02 이상 (24.02 권장) | 표·박스·그림 찾기 (권장) |
+| Poppler `pdftoppm` | 22.02 이상 (24.02 권장) | 그림을 이미지로 만들기, 화면에 없는 글 가려내기 (권장) |
+| Poppler `pdffonts` | 22.02 이상 (24.02 권장) | 글꼴에 글자 정보가 없는 PDF 가려내기 (권장) |
 | MeCab + 한국어 사전(mecab-ko-dic, UTF-8) | 0.996 | 줄바꿈 자리의 한글 띄어쓰기 판단 (선택). 아래 [MeCab](#mecab-선택) 참고 |
 
-Poppler는 버전마다 XML·SVG 출력이 조금씩 달라 변환 결과도 달라질 수 있습니다. 24.02에서 검증했으며, 그보다 낮은 버전은 동작을 보장하지 않습니다.
+Poppler는 버전마다 XML·SVG 출력이 조금씩 달라 변환 결과도 달라질 수 있습니다. 24.02를 기준으로 만들었고 Ubuntu 22.04의 22.02에서도 확인했습니다. 22.05까지는 글자 크기의 소수점을 버리므로, 두 배로 확대해 한 번 더 읽어 크기를 되살립니다. 표·박스·그림·꼬리말·각주는 거의 같게 나오지만, 글꼴 이름과 띄어쓰기를 다르게 알려 주는 문서에서는 기울임, 명조체 표시, 띄어쓰기, 문단 나눔이 조금 달라질 수 있습니다. 22.02보다 낮은 버전은 동작을 보장하지 않습니다.
 
 Poppler와 MeCab은 Composer로 설치되지 않으므로 서버에 따로 설치해야 합니다. Poppler 가운데 `pdftohtml`은 글자 좌표를 얻는 유일한 수단이라 반드시 필요하고, 나머지는 없으면 아래 기능만 빠집니다. Windows에서는 Poppler Windows 빌드가 필요합니다. 어떤 운영체제에서든 설치된 버전은 `pdftohtml -v`로 확인하세요.
 
@@ -43,11 +43,11 @@ Poppler와 MeCab은 Composer로 설치되지 않으므로 서버에 따로 설�
 **Linux**
 
 ```bash
-# Ubuntu 24.04 이상 (Poppler 24.02)
+# Ubuntu 22.04 (Poppler 22.02), Ubuntu 24.04 (Poppler 24.02) 이상
 sudo apt install poppler-utils
 ```
 
-Debian 12(Poppler 22.12), Ubuntu 22.04(Poppler 22.02)처럼 기본 패키지가 낮은 배포판에서는 Poppler를 소스에서 빌드하거나 더 새로운 배포판 이미지를 쓰세요. Docker의 최소 이미지(Alpine, slim)에는 한글 글꼴이 없어서, 글꼴이 PDF에 들어 있지 않은 문서의 그림 속 한글이 깨질 수 있습니다. 한글 글꼴(예: `fonts-nanum`)을 설치하세요.
+Ubuntu 22.04나 Debian 12(Poppler 22.12, 직접 확인하지는 않음)의 기본 패키지로도 쓸 수 있지만, 24.02와 같은 결과가 필요하면 더 새로운 배포판을 쓰거나 Poppler를 소스에서 빌드하세요. Docker의 최소 이미지(Alpine, slim)에는 한글 글꼴이 없어서, 글꼴이 PDF에 들어 있지 않은 문서의 그림 속 한글이 깨질 수 있습니다. 한글 글꼴(예: `fonts-nanum`)을 설치하세요.
 
 **macOS**
 

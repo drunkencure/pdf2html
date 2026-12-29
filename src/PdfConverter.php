@@ -183,6 +183,9 @@ class PdfConverter
         }
 
         $xml = self::strip_invalid_xml_chars(self::to_utf8((string) file_get_contents($out_file)));
+        if (PdfFontSizeRestorer::is_needed($xml)) {
+            $xml = $this->timed('글자 크기 복원', fn (): string => PdfFontSizeRestorer::restore($xml, $this->doubled_xml($pdftohtml, $pdf_file, $workspace)));
+        }
         $this->page_count = substr_count($xml, '<page ');
 
         $pdffonts = $this->pdffonts === null ? null : Executable::resolve($this->pdffonts);
@@ -213,6 +216,25 @@ class PdfConverter
 
             throw new ConversionFailedException('Failed to parse pdf xml', $exit_code, $cmd, $output);
         }
+    }
+
+    /**
+     * 기본 배율(1.5)의 두 배로 확대한 XML. 글자 크기를 되살리는 데만 쓰므로 실패하면 빈 값을 돌려주고 변환은 계속한다.
+     */
+    private function doubled_xml(string $pdftohtml, string $pdf_file, string $workspace): string
+    {
+        $out_file = $workspace.DIRECTORY_SEPARATOR.'doubled.xml';
+        $process = new Process([$pdftohtml, '-xml', '-i', '-hidden', '-enc', 'UTF-8', '-zoom', '3', $pdf_file, $out_file]);
+        $process->setTimeout(null);
+        try {
+            $succeeded = $process->run() === 0;
+        } catch (RuntimeException) {
+            return '';
+        }
+
+        return $succeeded && is_file($out_file)
+            ? self::strip_invalid_xml_chars(self::to_utf8((string) file_get_contents($out_file)))
+            : '';
     }
 
     /**
